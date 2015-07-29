@@ -15,13 +15,27 @@ note that such a change would not be backwards-compatible unless we keep a
 `gabbi-run` alias (with deprecation warning)
 
 
-### provide user-friendly output
+### consider ways to bail out of a poll early
 
-currently `gabbi-run` uses `unittest.TextTestRunner`, which is potentially
-confusing to non-Pythonistas - it would be useful to have a more generic,
-non-Python-specific reporter:
+When using the `poll:` functionality there may be cases where it would be worthwhile to bail out of the polling session early and fail the test. The use case here is where three separate outcomes might be happening on the polled resource: outright failure, status 200 but failure message in body, status 200 but success message in body. Turns out this is a thing in some aspects of OpenStack Heat's stack but there are ways around it by using the `events` reporting API. However it seems likely the issue may come back up, so leaving notes here for future discussion.
 
-    ✓ retrieve items
-    ✓ retrieve an individual item
-    ✗ create a new item
-    ✓ delete an item
+One possible way to implement "bail out early" might be to do something like:
+
+```yaml
+tests:
+- name: bail test
+  url: /somewhere/something
+  status: 200
+  poll:
+    count: 10
+    delay: .5
+    abort:
+      response_json_paths:
+        $.foobar: FAILURE
+  response_json_paths:
+    $.foobar: SUCCESS
+```
+
+This would effectively run two response checks on the same result set. If the one within abort failed, then that's a sign that we should exit _now_ and not loop. It's not clear if the implementation of this would be easy or hard, but the idea underlying the concept is that it ought to be possible to reuse the existing test evaluation (so we'd also be able to check status, response_strings, response_headers, etc in the abort section).
+
+However this is really noisy and enables testing of APIs that shouldn't be like that in the first place so there would need to be quite a lot of compelling evidence for why this was a reasonable thing to do before even considering it seriously.
