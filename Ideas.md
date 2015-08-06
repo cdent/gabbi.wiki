@@ -53,5 +53,7 @@ Obviously this idea has long way to go, but wanted to note that discussion is in
 It might be nice to separate the various layers of functionality to allow for custom composition (e.g. to simplify CLI reporting rather than shoehoerning testing frameworks into providing the desired output):
 
 * parsing gabbi-specific YAML into `HTTPTest`s (ideally as a generator, `yield`ing one test at a time?)
+    * note that `unittest`-style test discovery does not support iterative consumption
 * executing a test and performing its assertions
+    * this might require first executing any dependent tests
 * reporting errors/failures
