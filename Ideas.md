@@ -47,3 +47,11 @@ There's been discussion on how to handle dealing with more than just JSON-based 
 This will augment but not replace ResponseHandlers as those operate in a slight different way. Whereas now there is JSONReponseHandler there will be something like a ContentTypeResponseHandler which engages with a JSONContentHandler to do the necessary work.
 
 Obviously this idea has long way to go, but wanted to note that discussion is in progress.
+
+### Layered Architecture
+
+It might be nice to separate the various layers of functionality to allow for custom composition (e.g. to simplify CLI reporting rather than shoehoerning testing frameworks into providing the desired output):
+
+* parsing gabbi-specific YAML into `HTTPTest`s (ideally as a generator, `yield`ing one test at a time?)
+* executing a test and performing its assertions
+* reporting errors/failures
