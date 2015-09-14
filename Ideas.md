@@ -54,6 +54,7 @@ It might be nice to separate the various layers of functionality to allow for cu
 
 * parsing gabbi-specific YAML into `HTTPTest`s (ideally as a generator, `yield`ing one test at a time?)
     * note that `unittest`-style test discovery does not support iterative consumption
+    * it _might_ be nice to declare extensions (e.g. response handlers) within each YAML file, avoiding extensions always residing in memory for all tests/suites even though they're not needed
 * executing a test and performing its assertions
     * this might require first executing any dependent tests
 * reporting errors/failures
