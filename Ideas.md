@@ -53,6 +53,11 @@ ContentHandlers should affect:
 
 * response handlers (i.e. `response_*`)
 * replacers (for [substitution](http://gabbi.readthedocs.org/en/latest/format.html#substitution))
+
+    gabbi currently maintains a [list of replacer names](https://github.com/cdent/gabbi/blob/de5d869876e58f39a6a569a6a53d55702aa76bb5/gabbi/case.py#L42) that are [associated with corresponding `HTTPTestCase` methods](https://github.com/cdent/gabbi/blob/de5d869876e58f39a6a569a6a53d55702aa76bb5/gabbi/case.py#L145).
+
+    In the future, we might change that to a list of name-function tuples, with functions being passed both the current and the prior test. We might also want to provide an API for extensions to add their own replacers.
+
 * request bodies (cf. [#96](https://github.com/cdent/gabbi/issues/96))
 
 See [gabbi-html](https://github.com/FND/gabbi-html) for an example of custom response handlers and replacers.
