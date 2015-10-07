@@ -40,6 +40,7 @@ This would effectively run two response checks on the same result set. If the on
 
 However this is really noisy and enables testing of APIs that shouldn't be like that in the first place so there would need to be quite a lot of compelling evidence for why this was a reasonable thing to do before even considering it seriously.
 
+
 ### ContentHandlers
 
 There's been discussion on how to handle dealing with more than just JSON-based content types in response handlers and $RESPONSE style replaces. The currently pending idea is to work out an abstraction that encapsulates any behavior that is content-type dependent into a single module that is effectively activated when the the content-types it supports are currently in play (either in the current request or the one reference by `prior`). The mechanism for that activation and how to encapsulate and abstract things is to be determined as some experimentation will be required to figure out the right solution.
@@ -47,6 +48,15 @@ There's been discussion on how to handle dealing with more than just JSON-based 
 This will augment but not replace ResponseHandlers as those operate in a slight different way. Whereas now there is JSONReponseHandler there will be something like a ContentTypeResponseHandler which engages with a JSONContentHandler to do the necessary work.
 
 Obviously this idea has long way to go, but wanted to note that discussion is in progress.
+
+ContentHandlers should affect:
+
+* response handlers (i.e. `response_*`)
+* replacers (for [substitution](http://gabbi.readthedocs.org/en/latest/format.html#substitution))
+* request bodies (cf. [#96](https://github.com/cdent/gabbi/issues/96))
+
+See [gabbi-html](https://github.com/FND/gabbi-html) for an example of custom response handlers and replacers.
+
 
 ### Layered Architecture
 
