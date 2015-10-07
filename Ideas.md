@@ -22,8 +22,11 @@ Some of the stages:
 From a conversation with @cdent:
 
 > The key engine to gabbi is the GabbiSuite. It differs from a standard TestSuite via two special bits of customization:
+>
 > a) the TestCases within it as ordered and represent one http request
+>
 > b) a suite can have a collection of fixtures that are setup and torn down at the start and end of the suite. fixtures are normally per test not suite.
+>
 > So what gabbi does is read a yaml file and turn into a GabbiSuite containing HttpTestCases
 
 
