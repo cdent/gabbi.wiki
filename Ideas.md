@@ -1,6 +1,32 @@
 things we might consider addressing in the future
 
 
+### fancy website
+
+gabbi deserves a dedicated web presence that goes beyond auto-generated documentation pages (cf. quasi-alternatives like [RAML](http://raml.org) and [Swagger](http://swagger.io)).
+
+This would also be an opportunity to highlight the two entry points, programmatic API vs. CLI, in order to avoid confusion.
+
+
+### architecture documentation
+
+It would be helpful to get a birds-eye overview of the different pieces and how they fit together (see [ContentHandlers section](#contenthandlers) below for some rough examples), along with a rationale for why things are the way they are.
+
+Some of the stages:
+
+* YAML parsing
+* test [suite] generation
+* test execution
+* results reporting
+
+From a conversation with @cdent:
+
+> The key engine to gabbi is the GabbiSuite. It differs from a standard TestSuite via two special bits of customization:
+> a) the TestCases within it as ordered and represent one http request
+> b) a suite can have a collection of fixtures that are setup and torn down at the start and end of the suite. fixtures are normally per test not suite.
+> So what gabbi does is read a yaml file and turn into a GabbiSuite containing HttpTestCases
+
+
 ### rename `gabbi-run` script to `gabbi`
 
 @FND argues that to users of `gabbi-run` (who don't necessarily know/care about
@@ -52,6 +78,13 @@ Obviously this idea has long way to go, but wanted to note that discussion is in
 ContentHandlers should affect:
 
 * response handlers (i.e. `response_*`)
+
+    gabbi currently maintains a [list of response handler classes](https://github.com/cdent/gabbi/blob/de5d869876e58f39a6a569a6a53d55702aa76bb5/gabbi/driver.py#L42), each of which is responsible for determining the [suffix](https://github.com/cdent/gabbi/blob/master/gabbi/handlers.py#L33) that triggers its invocation.
+
+    `gabbi-run` currently provides a [`gabbi_response_handlers` hook](https://github.com/cdent/gabbi/commit/69379f24f6ab241d333a99471eb2a66d16a9dbe0) for registering custom `ResponseHandler` classes. Note that this hook is not currently being used by the programmatic API.
+
+    In the future, we might want to unify the paths used by gabbi's programmatic API and `gabbi-run` to construct and execute tests. In addition, we might want to change `RESPONSE_HANDLERS` to a list of suffix-handler tuples (cf. replacers below) and provide an API for extensions to register custom handlers.
+
 * replacers (for [substitution](http://gabbi.readthedocs.org/en/latest/format.html#substitution))
 
     gabbi currently maintains a [list of replacer names](https://github.com/cdent/gabbi/blob/de5d869876e58f39a6a569a6a53d55702aa76bb5/gabbi/case.py#L42) that are [associated with corresponding `HTTPTestCase` methods](https://github.com/cdent/gabbi/blob/de5d869876e58f39a6a569a6a53d55702aa76bb5/gabbi/case.py#L145).
@@ -63,7 +96,7 @@ ContentHandlers should affect:
 See [gabbi-html](https://github.com/FND/gabbi-html) for an example of custom response handlers and replacers.
 
 
-### Layered Architecture
+### layered architecture
 
 It might be nice to separate the various layers of functionality to allow for custom composition (e.g. to simplify CLI reporting rather than shoehoerning testing frameworks into providing the desired output):
 
