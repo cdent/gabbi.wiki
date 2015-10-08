@@ -17,28 +17,22 @@ Upon invocation, one or more[TBC; CLI?] [YAML files](http://gabbi.readthedocs.or
              |
              v
      +---------------+
-     | * fixtures    |
-     | * defaults    |
-     | * test dicts¹ |
-     +---------------+
-             |
-             |
-             v
-    /-----------------\
-    | merge defaults² |
-    \-----------------/
-             |
-             |
-             v
+     | * fixtures    |- - - - - - - - - - - - - - - +
+     | * defaults    |                              :
+     | * test dicts¹ |                              :
+     +---------------+                              :
+             |                                      :
+             |                                      :
+             v                                      v
+    /-----------------\                      +--------------+
+    | merge defaults² |                      | `GabbiSuite` |
+    \-----------------/                      +--------------+
+             |                                      ^
+             |                                      |
+             v                                      |
       +-------------+     /----------\     +------------------+
       | test dicts¹ |---->| validate |---->| `HTTPTestCase`s¹ |
       +-------------+     \----------/     +------------------+
-                                                    |
-                                                    |
-                                                    v
-                                             +--------------+
-                                             | `GabbiSuite` |
-                                             +--------------+
 
 ¹ ordered sequence
 
