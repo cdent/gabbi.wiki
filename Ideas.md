@@ -109,3 +109,10 @@ It might be nice to separate the various layers of functionality to allow for cu
 * executing a test and performing its assertions
     * this might require first executing any dependent tests
 * reporting errors/failures
+
+
+### dynamic test generation
+
+It would be interesting to be able to generate tests dynamically at runtime. For example, this should allow creating a crawler that recursively traverses a hypermedia API and checks responses' validity.
+
+However, `unittest`'s test discovery process _might_ thwart such open-ended dynamics.
