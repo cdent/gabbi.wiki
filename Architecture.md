@@ -1,6 +1,6 @@
-gabbi's purpose is to turn textual descriptions of HTTP request/response cycles into executable tests, thus verifying the behavior of HTTP server applications.
+Gabbi's purpose is to turn textual descriptions of HTTP request/response cycles into executable tests, thus verifying the behavior of HTTP server applications.
 
-gabbi can be invoked either via a programmatic Python API [what's the entry point?] or as a command-line (CLI) application (`gabbi-run`). When using the Python API, in addition to targeting any HTTP server over the network, the network connection can be short-circuited by using [wsgi-intercept](https://github.com/cdent/wsgi-intercept) [why bother?].
+Gabbi can be invoked either via a programmatic Python API [what's the entry point?] or as a command-line (CLI) application (`gabbi-run`). When using the Python API, in addition to targeting any HTTP server over the network, the network connection can be short-circuited by using [wsgi-intercept](https://github.com/cdent/wsgi-intercept) [why bother?].
 
 Upon invocation, one or more[TBC; CLI?] [YAML files](http://gabbi.readthedocs.org/en/latest/format.html) are parsed and turned into a test suite containing a sequence of tests:
 
@@ -47,7 +47,3 @@ Upon invocation, one or more[TBC; CLI?] [YAML files](http://gabbi.readthedocs.or
 ----
 
 … test execution: make request, check response - includes invoking response handlers and replacers …
-
-----
-
-[?] "gabbi": capitalize at the beginning of a sentence?
