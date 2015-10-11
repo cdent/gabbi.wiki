@@ -69,8 +69,7 @@ This would effectively run two response checks on the same result set. If the on
 
 However this is really noisy and enables testing of APIs that shouldn't be like that in the first place so there would need to be quite a lot of compelling evidence for why this was a reasonable thing to do before even considering it seriously.
 
-
-### ContentHandlers
+# ContentHandlers
 
 There's been discussion on how to handle dealing with more than just JSON-based content types in response handlers and $RESPONSE style replaces. The currently pending idea is to work out an abstraction that encapsulates any behavior that is content-type dependent into a single module that is effectively activated when the the content-types it supports are currently in play (either in the current request or the one reference by `prior`). The mechanism for that activation and how to encapsulate and abstract things is to be determined as some experimentation will be required to figure out the right solution.
 
@@ -98,8 +97,7 @@ ContentHandlers should affect:
 
 See [gabbi-html](https://github.com/FND/gabbi-html) for an example of custom response handlers and replacers.
 
-
-### layered architecture
+# layered architecture
 
 It might be nice to separate the various layers of functionality to allow for custom composition (e.g. to simplify CLI reporting rather than shoehoerning testing frameworks into providing the desired output):
 
@@ -110,8 +108,7 @@ It might be nice to separate the various layers of functionality to allow for cu
     * this might require first executing any dependent tests
 * reporting errors/failures
 
-
-### dynamic test generation
+# dynamic test generation
 
 It would be interesting to be able to generate tests dynamically at runtime. For example, this should allow creating a crawler that recursively traverses a hypermedia API and checks responses' validity.
 
