@@ -1,14 +1,16 @@
-things we might consider addressing in the future
+Ideas for future changes to gabbi. Things listed here are not promises of what will happen. They are ideas for inspiring thought and discusion for what might happen. Some of these may be too specific to be ideas and might be better served as issues. It can be hard to decide.
 
+# Fancy Website
 
-### fancy website
-
-gabbi deserves a dedicated web presence that goes beyond auto-generated documentation pages (cf. quasi-alternatives like [RAML](http://raml.org) and [Swagger](http://swagger.io)).
+Gabbi deserves a dedicated web presence that goes beyond auto-generated documentation pages (cf. quasi-alternatives like [RAML](http://raml.org) and [Swagger](http://swagger.io)).
 
 This would also be an opportunity to highlight the two entry points, programmatic API vs. CLI, in order to avoid confusion.
 
+> If there is confusion on this point it needs to _also_ be addressed in the canonical docs.
 
-### architecture documentation
+# Architecture Documentation
+
+(@FND has made a start at this in [Architecture](Architecture).)
 
 It would be helpful to get a birds-eye overview of the different pieces and how they fit together (see [ContentHandlers section](#contenthandlers) below for some rough examples), along with a rationale for why things are the way they are.
 
@@ -29,8 +31,7 @@ From a conversation with @cdent:
 >
 > So what gabbi does is read a yaml file and turn into a GabbiSuite containing HttpTestCases
 
-
-### rename `gabbi-run` script to `gabbi`
+# Rename `gabbi-run` script to `gabbi`
 
 @FND argues that to users of `gabbi-run` (who don't necessarily know/care about
 the underlying Python implementation details), that command _is_ gabbi - so
@@ -43,8 +44,7 @@ ambiguity
 note that such a change would not be backwards-compatible unless we keep a
 `gabbi-run` alias (with deprecation warning)
 
-
-### consider ways to bail out of a poll early
+# Consider ways to bail out of a poll early
 
 When using the `poll:` functionality there may be cases where it would be worthwhile to bail out of the polling session early and fail the test. The use case here is where three separate outcomes might be happening on the polled resource: outright failure, status 200 but failure message in body, status 200 but success message in body. Turns out this is a thing in some aspects of OpenStack Heat's stack but there are ways around it by using the `events` reporting API. However it seems likely the issue may come back up, so leaving notes here for future discussion.
 
