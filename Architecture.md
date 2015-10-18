@@ -1,37 +1,42 @@
-Gabbi's purpose is to turn textual descriptions of HTTP request/response cycles into executable tests, thus verifying the behavior of HTTP server applications.
+Gabbi's purpose is to turn textual descriptions of HTTP interactions into executable tests in order to verify the behavior of HTTP server applications. [YAML files](http://gabbi.readthedocs.org/en/latest/format.html) are used to express requests along with the expected response.
 
-Gabbi can be invoked either via a programmatic Python API [what's the entry point?] or as a command-line (CLI) application (`gabbi-run`). When using the Python API, in addition to targeting any HTTP server over the network, the network connection can be short-circuited by using [wsgi-intercept](https://github.com/cdent/wsgi-intercept) [why bother?].
+Gabbi can be invoked either via a programmatic Python API [what's the entry point?] or as a command-line (CLI) application (`gabbi-run`), connecting to any HTTP server over the network. When using the Python API in combination with a Python web application, the network connection can be short-circuited by using [wsgi-intercept](https://github.com/cdent/wsgi-intercept) for improved performance and isolation [too vague].
 
-Upon invocation, one or more[TBC; CLI?] [YAML files](http://gabbi.readthedocs.org/en/latest/format.html) are parsed and turned into a test suite containing a sequence of tests:
 
-       +-----------+                              Legend:
+Test Creation
+-------------
+
+Upon invocation, one or more YAML files are parsed and turned into test suites, each containing a sequence of tests:
+
+       +-----------+                                  Legend:
        | YAML file |
-       +-----------+                              +--------+
-             |                                    | entity |
-             |                                    +--------+
+       +-----------+                                  +--------+  /-----------\
+             |                                        | entity |  | operation |
+             |                                        +--------+  \-----------/
              v
-         /-------\                                /-----------\
-         | parse |                                | operation |
-         \-------/                                \-----------/
+         /-------\
+         | parse |
+         \-------/
              |
              |
              v
      +---------------+
-     | * fixtures    |- - - - - - - - - - - - - - - +
-     | * defaults    |                              :
-     | * test dicts¹ |                              :
-     +---------------+                              :
-             |                                      :
-             |                                      :
-             v                                      v
-    /-----------------\                      +--------------+
-    | merge defaults² |                      | `GabbiSuite` |
-    \-----------------/                      +--------------+
-             |                                      ^
-             |                                      |
-             v                                      |
-      +-------------+     /----------\     +------------------+
-      | test dicts¹ |---->| validate |---->| `HTTPTestCase`s¹ |
+     | suite dict    |
+     | * fixtures - -|- - - - - - - - - - - - - - - - - - - - - - - - +
+     | * defaults    |                                                :
+     | * test dicts¹ |                                                :
+     +---------------+                                                :
+             |                                                        :
+             |                                                        :
+             v                                                        v
+    /-----------------\                                        +--------------+
+    | merge defaults² |                                        | `GabbiSuite` |
+    \-----------------/                                        +--------------+
+             |                                                        ^
+             |                                                        |
+             v                                                        |
+      +-------------+     /----------\     +------------------+       |
+      | test dicts¹ |---->| validate |---->| `HTTPTestCase`s¹ |-------+
       +-------------+     \----------/     +------------------+
 
 ¹ ordered sequence
@@ -42,45 +47,54 @@ Upon invocation, one or more[TBC; CLI?] [YAML files](http://gabbi.readthedocs.or
 
 [!] @cdent: "HttpTestCase operates as a metaclass …"
 
-[?] what's the purpose of fixtures here; essentially just setup and teardown functions sharing state?
+Test dicts describe the actual HTTP interactions in terms of request and response properties[?].
 
-----
+[Fixtures](http://gabbi.readthedocs.org/en/latest/fixtures.html) are used to establish the testing environment for the respective suite, e.g. setting up (and later tearing down) the back end and/or database. Suite dicts merely reference the respective class names which contain the actual implementation.
 
-… test execution: make request, check response - includes invoking response handlers and replacers …
+Test cases and suites are based on Python's unittest framework (see [below](#unittest-foundations)). The order of test cases is materialized as a linked list, with each test case referencing its predecessor.
 
 
-----
+Test Discovery and Selection
+----------------------------
 
-_In an email to @FND @cdent followed up with the following but now he's worried it will get lost so pasting it here for safe keeping._
+[see [unittest Foundations](#unittest-foundations)]
 
-As we talked yesterday one of the main difference between the way `gabbi-run` runs tests and the way driver:build_tests does is that the latter allows for test discovery and selection.
 
-In both runners the HTTPTestCases and suites are generated as we described earlier: yaml file -> case -> suite.
+Test Execution
+--------------
 
-In the unittest world both a case and a suite have the same interface to make them "run" (perform the test or tests within). This is effectively what allows a suite to contain other suites and a suite to contain cases and cases to contain tests[1]. That interface is usually run(). In old school unittests if you run a suite, it does run() on its contents. This is effectively what happens under the covers of gabbi-run: the suite is created and given to ConciseTestRunner to run.
+… make request, check response - includes invoking response handlers and replacers …
 
-When using build_tests a different process happens after creation.  build_tests creates a suite and then returns it to whatever calls it.  In all extant uses the caller is an implementation of the load tests protocol[2]. The test harness/runner then chooses how it will actually run() the tests. This can vary quite a bit based on the runner involved. For example testr will call build_tests multiple times. It:
 
-* creates lists of tests by running load_tests in each module that has it (two in the case of gabbi), each of these will call build_tests
-* splits those lists according to concurrency plans[3]
-* calls load_tests again (once for each cpu normally) to match the lists against the available tests and run those selected
+unittest Foundations
+--------------------
 
-Ideally the cost of instantiating an HTTPTestCase is low and the effort is in its run()ing. This is part of what drives the structure of fixtures and the need for lots of data to live on the HTTPTestCase: we want any single instantiated test case to know how to establish its required context so that the independent calling described above will work.
+unittest was chosen originally to ensure compatibility with OpenStack's infrastructure.
+
+A unittest `TestCase` is a class that can contain multiple test methods, each of which can have multiple assertions. These are aggregated in a sequence on the `TestCase`. In gabbi each `HTTPTestCase` has only one test method as that simplified managing the state of HTTP requests (e.g. `prior` referencing an instance rather than a method).
+
+In the unittest world, both a case and a suite have the same interface to make them "run" (i.e. perform the tests within). This is effectively what allows a suite to contain other suites and a suite to contain cases and cases to contain tests. That interface is usually `run()`. In old-school unittests if you run a suite, it does `run()` on its contents. This is effectively what happens under the covers of `gabbi-run`: The suite is created and given to `ConciseTestRunner` to run.
+
+When using `build_tests` a different process happens after creation: It creates a suite and then returns it to whatever calls it. In all extant uses the caller is an implementation of the [load tests protocol](https://docs.python.org/2/library/unittest.html#load-tests-protocol). The test harness/runner then chooses how it will actually `run()` the tests. This can vary quite based on the runner involved (cf. testr).
+
+Ideally the cost of instantiating an `HTTPTestCase` is low and the effort is in its `run()`ing. This is part of what drives the structure of fixtures and the need for lots of data to live on the `HTTPTestCase`: We want any single instantiated test case to know how to establish its required context so that the independent calling described above will work.
 
 Whatever the runner is, it will a results class in which the runner will accumulate the results. You can see this in gabbi.reporter.
 
-I hope this gives you a bit more to chew on and generates more questions.
 
-[1] It's probably important to keep in mind that a unittest TestCase is a class that can contain multiple test methods (each of which can have multiple assertions). These are aggregated in a sequence on the TestCase. In gabbi the HTTPTestCase has only one test method because it was easier to manage the state of the http request (including things like `prior` with an instance rather than a method).
+### testr
 
-[2] https://docs.python.org/2/library/unittest.html#load-tests-protocol
+testr will call `build_tests` multiple times. It:
 
-[3] If you look in .testr.conf in the gabbi repo you'll see `group_regex`. This makes sure that tests from the same file will end up on the same processor, this helps remove duplication of individual tests runs. If two tests named in the same file are split to two different processes then all the tests prior to the individual test will be run in that process causing duplicated results across the two processes.
+* creates lists of tests by running `load_tests` in each module that has it (two in the case of gabbi), each of these will call `build_tests`
+* splits those lists according to concurrency plans
+* calls `load_tests` again (usually once for each CPU) to match the lists against the available tests and run those selected
 
-Within the same process it is possible for testr (or any other runner) to ask for tests out of order (testr, for example, randomizes the order of test cases). To preserve ordering and protect against duplication an HTTPTestCase has two tools at its disposal:
+`.testr.conf` contains a `group_regex` which ensures that tests from the same file will end up on the same processor. This avoids duplication between individual test runs: If two tests named in the same file are split to two different processes then all the tests prior to the individual test will be run in that process causing duplicated results across the two processes.
 
-* if the current test has already run it will not run (gabbi.case~127)
-* if it has not run it will check to see if its prior has run and run it if not (gabbi.case~133)
+Within the same process it is possible for testr (or any other runner) to ask for tests out of order (testr, for example, randomizes the order of test cases). To preserve ordering and protect against duplication an `HTTPTestCase` has two tools at its disposal:
+
+* if the current test has already run, it will not run again
+* if it has not run, it will check to see if its prior has run and run it if not
 
 So while it is possible for the tests to be asked to run weirdly, they will not. Getting this part right revealed a lot about testrunners.
-
