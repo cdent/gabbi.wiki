@@ -1,5 +1,10 @@
 Ideas for future changes to gabbi. Things listed here are not promises of what will happen. They are ideas for inspiring thought and discusion for what might happen. Some of these may be too specific to be ideas and might be better served as issues. It can be hard to decide.
 
+# Public API
+
+It would be useful to explicitly and clearly define the public API (cf. https://github.com/cdent/gabbi/pull/102#issuecomment-147238170).
+
+
 # Fancy Website
 
 Gabbi deserves a dedicated web presence that goes beyond auto-generated documentation pages (cf. quasi-alternatives like [RAML](http://raml.org) and [Swagger](http://swagger.io)).
