@@ -47,7 +47,7 @@ Upon invocation, one or more YAML files are parsed and turned into test suites, 
 
 [!] @cdent: "HttpTestCase operates as a metaclass …"
 
-Test dicts describe the actual HTTP interactions in terms of request and response properties[?].
+Test dicts describe the actual HTTP interactions in terms of request and response properties[?]. The set of response properties is largely determined by [response handlers](http://gabbi.readthedocs.org/en/latest/handlers.html), which need to be registered on `HTTPTestCase`.
 
 [Fixtures](http://gabbi.readthedocs.org/en/latest/fixtures.html) are used to establish the testing environment for the respective suite, e.g. setting up (and later tearing down) the back end and/or database. Suite dicts merely reference the respective class names which contain the actual implementation.
 
@@ -65,7 +65,9 @@ The CLI application uses a simple runner to execute the respective suite's tests
 Test Execution
 --------------
 
-… make request, check response - includes invoking response handlers and replacers …
+When a test is executed, the corresponding request is sent to target host and the response checked against the expectations. These checks are largely delegated to individual response handlers.
+
+TBD: replacers
 
 
 unittest Foundations
