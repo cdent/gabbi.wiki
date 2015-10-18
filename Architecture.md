@@ -51,13 +51,15 @@ Test dicts describe the actual HTTP interactions in terms of request and respons
 
 [Fixtures](http://gabbi.readthedocs.org/en/latest/fixtures.html) are used to establish the testing environment for the respective suite, e.g. setting up (and later tearing down) the back end and/or database. Suite dicts merely reference the respective class names which contain the actual implementation.
 
-Test cases and suites are based on Python's unittest framework (see [below](#unittest-foundations)). The order of test cases is materialized as a linked list, with each test case referencing its predecessor.
+Test cases and suites are based on Python's [unittest](https://docs.python.org/3/library/unittest.html) framework (see [below](#unittest-foundations)). The order of test cases is materialized as a linked list, with each test case referencing its predecessor.
 
 
 Test Discovery and Selection
 ----------------------------
 
-[see [unittest Foundations](#unittest-foundations)]
+Once a test suite has been constructed, it can be executed either directly or via a test runner. The latter is responsible for orchestrating test execution and reporting results.
+
+The CLI application uses a simple runner to execute the respective suite's tests and provide output to a terminal. However, many existing test harnesses use a more complex custom runner, e.g. to distribute test execution across CPUs or machines (cf. [testr](#testr)). In such a scenario, an arbitrary test case might serve as the entry point - to retain the original order, each test case is responsible for ensuring that its predecessor has been executed.
 
 
 Test Execution
@@ -75,7 +77,7 @@ A unittest `TestCase` is a class that can contain multiple test methods, each of
 
 In the unittest world, both a case and a suite have the same interface to make them "run" (i.e. perform the tests within). This is effectively what allows a suite to contain other suites and a suite to contain cases and cases to contain tests. That interface is usually `run()`. In old-school unittests if you run a suite, it does `run()` on its contents. This is effectively what happens under the covers of `gabbi-run`: The suite is created and given to `ConciseTestRunner` to run.
 
-When using `build_tests` a different process happens after creation: It creates a suite and then returns it to whatever calls it. In all extant uses the caller is an implementation of the [load tests protocol](https://docs.python.org/2/library/unittest.html#load-tests-protocol). The test harness/runner then chooses how it will actually `run()` the tests. This can vary quite based on the runner involved (cf. testr).
+When using `build_tests` a different process happens after creation: It creates a suite and then returns it to whatever calls it. In all extant uses the caller is an implementation of the [load tests protocol](https://docs.python.org/2/library/unittest.html#load-tests-protocol). The test harness/runner then chooses how it will actually `run()` the tests. This can vary quite based on the runner involved (cf. [testr](#testr)).
 
 Ideally the cost of instantiating an `HTTPTestCase` is low and the effort is in its `run()`ing. This is part of what drives the structure of fixtures and the need for lots of data to live on the `HTTPTestCase`: We want any single instantiated test case to know how to establish its required context so that the independent calling described above will work.
 
