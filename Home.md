@@ -1,3 +1,3 @@
 Welcome to the gabbi wiki!
 
-See the [Ideas](Ideas) page for some ideas about the future.
+[[Architecture]] documents gabbi's structure. See [[Ideas]] for some ideas about the future.
