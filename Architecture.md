@@ -1,6 +1,6 @@
 Gabbi's purpose is to turn textual descriptions of HTTP interactions into executable tests in order to verify the behavior of HTTP server applications. [YAML files](http://gabbi.readthedocs.org/en/latest/format.html) are used to express requests along with the expected response.
 
-Gabbi can be invoked either via a programmatic Python API [what's the entry point?] or as a command-line (CLI) application (`gabbi-run`), connecting to any HTTP server over the network. When using the Python API in combination with a Python web application, the network connection can be short-circuited by using [wsgi-intercept](https://github.com/cdent/wsgi-intercept) for improved performance and isolation [too vague].
+Gabbi can be invoked either via a programmatic Python API [what's the entry point?] or as a command-line (CLI) application (`gabbi-run`). The [target host](http://gabbi.readthedocs.org/en/latest/host.html) may be any HTTP server - alternatively, when using the Python API in combination with a Python web application, the network connection can be short-circuited by using [wsgi-intercept](https://github.com/cdent/wsgi-intercept) for improved performance and isolation [too vague].
 
 
 Test Creation
