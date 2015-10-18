@@ -69,6 +69,8 @@ When a test is executed, the corresponding request is sent to target host and th
 
 TBD: replacers
 
+Result reporting is determined by the respective runner.
+
 
 unittest Foundations
 --------------------
@@ -83,7 +85,7 @@ When using `build_tests` a different process happens after creation: It creates 
 
 Ideally the cost of instantiating an `HTTPTestCase` is low and the effort is in its `run()`ing. This is part of what drives the structure of fixtures and the need for lots of data to live on the `HTTPTestCase`: We want any single instantiated test case to know how to establish its required context so that the independent calling described above will work.
 
-Whatever the runner is, it will a results class in which the runner will accumulate the results. You can see this in gabbi.reporter.
+Whatever the runner is, it will a results class in which the runner will accumulate the results. You can see this in `gabbi.reporter`.
 
 
 ### testr
