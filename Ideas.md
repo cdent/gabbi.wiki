@@ -79,6 +79,8 @@ However this is really noisy and enables testing of APIs that shouldn't be like 
 
 # ContentHandlers
 
+_A version of content handlers has been introduced in Gabbi 1.26.0. It is backwards compatible with response handlers so no major version was required. See [the docs](http://gabbi.readthedocs.io/en/latest/handlers.html).
+
 There's been discussion on how to handle dealing with more than just JSON-based content types in response handlers and $RESPONSE style replaces. The currently pending idea is to work out an abstraction that encapsulates any behavior that is content-type dependent into a single module that is effectively activated when the the content-types it supports are currently in play (either in the current request or the one reference by `prior`). The mechanism for that activation and how to encapsulate and abstract things is to be determined as some experimentation will be required to figure out the right solution.
 
 This will augment but not replace ResponseHandlers as those operate in a slight different way. Whereas now there is JSONReponseHandler there will be something like a ContentTypeResponseHandler which engages with a JSONContentHandler to do the necessary work.
